@@ -1,18 +1,60 @@
-import { createRouter, createWebHashHistory } from 'vue-router'
-import BackendLayout from '@/components/BackendLayout.vue'
+import { createRouter, createWebHashHistory } from "vue-router";
+import BackendLayout from "@/components/BackendLayout.vue";
+import AuthLayout from "@/components/AuthLayout.vue";
 
 //路由配置
-const backendRoutes = [{
-    path: '/back',
+const backendRoutes = [
+  {
+    path: "/back",
     component: BackendLayout,
     children: [
-        
-    ]
-}]
+      {
+        path: "dashboard",
+        name: "dashboard",
+        component: () => import("@/views/dashboard.vue"),
+        meta: { title: "数据分析", icon: "PieChart" },
+      },
+      {
+        path: "knowledge",
+        name: "knowledge",
+        component: () => import("@/views/knowledge.vue"),
+        meta: { title: "知识文章", icon: "Document" },
+      },
+      {
+        path: "consultations",
+        name: "consultations",
+        component: () => import("@/views/consultations.vue"),
+        meta: { title: "咨询记录", icon: "Message" },
+      },
+      {
+        path: "emotional",
+        name: "emotional",
+        component: () => import("@/views/emotional.vue"),
+        meta: { title: "情感分析", icon: "User" },
+      },
+    ],
+  },
+  {
+    path: "/auth",
+    component: AuthLayout,
+    children: [
+      {
+        path: "login",
+        component: () => import("@/views/login.vue"),
+        meta: { title: "登录" },
+      },
+      {
+        path: "register",
+        component: () => import("@/views/register.vue"),
+        meta: { title: "注册" },
+      },
+    ],
+  },
+];
 
- const backendRouter = createRouter({
-    history: createWebHashHistory(),
-    routes: backendRoutes
-})
+const backendRouter = createRouter({
+  history: createWebHashHistory(),
+  routes: backendRoutes,
+});
 
-export default backendRouter
+export default backendRouter;
