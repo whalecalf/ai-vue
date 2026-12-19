@@ -35,6 +35,11 @@
 import { reactive, ref } from 'vue'
 import type { FormInstance } from 'element-plus'
 import type { LoginForm } from '@/types/admin'
+import { login } from '../api/admin'
+import { useRouter } from 'vue-router'
+
+const router = useRouter();
+
 
 const formRef = ref<FormInstance>()
 
@@ -44,13 +49,25 @@ const submitForm = async (formEl: FormInstance | undefined) => {
     if (!formEl) return
     await formEl.validate(async (valid, fields) => {
         if (valid) {
-            console.log('valid submit!', fields)
+            login(formData).then(data => {
+                if (!data.token) {
+                    return console.error('登录失败')
+                }
+                //登录成功，将token和userInfo存储到localStorage
+                localStorage.setItem('token', data.token)
+                localStorage.setItem('userInfo', JSON.stringify(data.userInfo))
+                //根据用户角色判断路径
+                if (data.userInfo.userType === 2) {
+                    router.push('/back/dashboard')
+                } else {
+                    router.push('/')
+                }
+            })
         } else {
             console.log('error submit!', fields)
         }
     })
 }
-
 
 </script>
 
