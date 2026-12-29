@@ -45,3 +45,27 @@ export function deleteArticle(id) {
 export function changeArticleStatus(id, data) {
   return service.put(`/knowledge/article/${id}/status`, data);
 }
+
+export function getConsultationPage(params) {
+  return service.get("/psychological-chat/sessions", { params });
+}
+
+export function getSessionDetail(sessionId) {
+  return service.get(`/psychological-chat/sessions/${sessionId}/messages`);
+}
+
+export function getEmotionalPage(params) {
+  return service.get(`/emotion-diary/admin/page`, { params });
+}
+
+export function deleteEmotional(id) {
+  return service.delete(`/emotion-diary/admin/${id}`);
+}
+
+export function getAnalyticslOverview() {
+  return service.get(`/data-analytics/overview`);
+}
+
+export function logout() {
+  return service.post("/user/logout");
+}
