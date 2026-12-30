@@ -1,11 +1,17 @@
-import { createRouter, createWebHashHistory } from "vue-router";
+import {
+  createRouter,
+  createWebHashHistory,
+  createWebHistory,
+} from "vue-router";
 import BackendLayout from "@/components/BackendLayout.vue";
+import FrontendLayout from "@/components/FrontendLayout.vue";
 import AuthLayout from "@/components/AuthLayout.vue";
 
 //路由配置
 const backendRoutes = [
   {
     path: "/back",
+    redirect: "/back/dashboard",
     component: BackendLayout,
     children: [
       {
@@ -52,9 +58,68 @@ const backendRoutes = [
   },
 ];
 
-const backendRouter = createRouter({
-  history: createWebHashHistory(),
-  routes: backendRoutes,
+const frontendRoutes = [
+  {
+    path: "/",
+    component: FrontendLayout,
+    children: [
+      {
+        path: "",
+        component: () => import("../views/home.vue"),
+      },
+      {
+        path: "consultation",
+        // component: () => import("../views/conultation.vue"),
+      },
+      {
+        path: "emotion-diary",
+        // component: () => import("../views/emotionDiary.vue"),
+      },
+      {
+        path: "knowledge",
+        // component: () => import("../views/frontendKnowledge.vue"),
+      },
+      {
+        path: "knowledge/article/:id",
+        // component: () => import("../views/articleDetail.vue"),
+        props: true,
+      },
+    ],
+  },
+];
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [...backendRoutes, ...frontendRoutes],
+});
+// 路由守卫
+router.beforeEach((to, from, next) => {
+  // 检查是否有token
+  const token = localStorage.getItem("token");
+  if (token) {
+    const userInfo = JSON.parse(localStorage.getItem("userInfo"));
+    //如果是后台用户
+    if (userInfo.userType === 2) {
+      if (to.path.startsWith("/back")) {
+        next();
+      } else {
+        next("/back/dashboard");
+      }
+    } else if (userInfo.userType === 1) {
+      //如果是前台用户
+      if (to.path.startsWith("/back") || to.path.startsWith("/auth")) {
+        next("/");
+      } else {
+        next();
+      }
+    }
+  } else {
+    if (to.path.startsWith("/back")) {
+      next("/auth/login");
+    } else {
+      next();
+    }
+  }
 });
 
-export default backendRouter;
+export default router;
